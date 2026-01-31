@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CDSS Optimasi Alert Obat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #2563eb;
+            --primary-dark: #1e40af;
+            --accent-teal: #06b6d4;
+            --danger-red: #ef4444;
+            --success-green: #10b981;
+            --warning-orange: #f59e0b;
+            --bg-light: #f8fafc;
+            --text-dark: #0f172a;
+            --text-gray: #64748b;
+            --border: #e2e8f0;
+            --white: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        /* Login Page */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 900px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-sidebar {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .logo-icon {
+            font-size: 60px;
+        }
+
+        .login-form-container {
+            padding: 50px 40px;
+        }
+
+        .login-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+
+        .login-subtitle {
+            color: var(--text-gray);
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .forgot-password {
+            text-align: center;
+            margin-top: 16px;
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            display: none;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        .dashboard-container.active {
+            display: grid;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            padding: 30px 0;
+        }
+
+        .sidebar-header {
+            padding: 0 30px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 30px 0;
+        }
+
+        .nav-item {
+            padding: 14px 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: var(--accent-teal);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .page-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 32px;
+            color: var(--text-dark);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            background: var(--white);
+            border-radius: 50px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-profile:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 700;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, transparent 100%);
+            opacity: 0.05;
+            border-radius: 50%;
+            transform: translate(30%, -30%);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-info h3 {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .stat-info p {
+            color: var(--text-gray);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .stat-icon.blue {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-blue);
+        }
+
+        .stat-icon.teal {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--accent-teal);
+        }
+
+        /* Alert List */
+        .alert-item {
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .alert-item:hover {
+            transform: translateX(5px);
+            border-color: var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .alert-item.danger {
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .alert-item.warning {
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .alert-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .alert-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .alert-icon.danger {
+            background: var(--danger-red);
+            color: var(--white);
+        }
+
+        .alert-icon.warning {
+            background: var(--warning-orange);
+            color: var(--white);
+        }
+
+        .alert-content h4 {
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .alert-drugs {
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .alert-description {
+            color: var(--text-gray);
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .alert-recommendation {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        .alert-recommendation::before {
+            content: '✓';
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .alert-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .btn-success {
+            background: var(--success-green);
+            color: var(--white);
+        }
+
+        .btn-danger {
+            background: var(--danger-red);
+            color: var(--white);
+        }
+
+        .btn-secondary {
+            background: var(--border);
+            color: var(--text-dark);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        /* Patient Card */
+        .patient-card {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(6, 182, 212, 0.05) 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid var(--border);
+        }
+
+        .patient-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .patient-name {
+            font-weight: 800;
+            font-size: 18px;
+            color: var(--text-dark);
+        }
+
+        .patient-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-gray);
+            font-size: 14px;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .badge.blue {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-blue);
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 16px;
+            color: var(--text-gray);
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 16px;
+            background: rgba(248, 250, 252, 0.5);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr td:first-child {
+            border-left: 1px solid var(--border);
+            border-radius: 12px 0 0 12px;
+        }
+
+        tr td:last-child {
+            border-right: 1px solid var(--border);
+            border-radius: 0 12px 12px 0;
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover td {
+            background: var(--white);
+            box-shadow: var(--shadow);
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .login-card {
+                grid-template-columns: 1fr;
+            }
+
+            .login-sidebar {
+                display: none;
+            }
+
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Welcome Animation */
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .welcome-message {
+            animation: slideInRight 0.6s ease-out;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .close-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--border);
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: var(--danger-red);
+            color: var(--white);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="login-sidebar">
+                <div class="logo">
+                    <div class="logo-icon">⚕️</div>
+                </div>
+                <h1 style="font-family: 'DM Serif Display', serif; font-size: 24px; margin-bottom: 12px; text-align: center;">CDSS Optimasi Alert Obat</h1>
+                <p style="text-align: center; opacity: 0.9;">Clinical Decision Support System</p>
+                <p style="margin-top: 30px; text-align: center; font-size: 13px; opacity: 0.7;">© 2024 CDSS | Clinical Decision Support System</p>
+            </div>
+            <div class="login-form-container">
+                <h2 class="login-title">Selamat Datang</h2>
+                <p class="login-subtitle">Silakan login untuk melanjutkan</p>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label">📧 Email</label>
+                        <input type="email" class="form-input" placeholder="Masukkan email Anda" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">🔒 Password</label>
+                        <input type="password" class="form-input" placeholder="Masukkan password Anda" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Login</button>
+                    <a href="#" class="forgot-password">Lupa password?</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctor Dashboard -->
+    <div id="doctorDashboard" class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">CDSS Optimasi Alert Obat</div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" onclick="showPage('dashboard')">
+                    <span class="nav-icon">🏠</span>
+                    <span>Dashboard</span>
+                </li>
+                <li class="nav-item" onclick="showPage('patients')">
+                    <span class="nav-icon">👥</span>
+                    <span>Patients</span>
+                </li>
+                <li class="nav-item" onclick="showPage('alerts')">
+                    <span class="nav-icon">⚠️</span>
+                    <span>Alerts</span>
+                </li>
+                <li class="nav-item" onclick="showPage('settings')">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Settings</span>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-bar">
+                <h1 class="page-title welcome-message" id="pageTitle">Dashboard</h1>
+                <div class="user-profile">
+                    <div class="user-avatar">DW</div>
+                    <div>
+                        <div style="font-weight: 700; font-size: 14px;">Dr. Andi Wijaya</div>
+                        <div style="font-size: 12px; color: var(--text-gray);">Dokter</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Page -->
+            <div id="dashboardPage" class="page-content">
+                <div class="patient-card">
+                    <div class="patient-header">
+                        <div>
+                            <div class="patient-name">Selamat Datang, Dr. Andi Wijaya</div>
+                            <div class="patient-info">
+                                <span>👤 Aisyah Rahman (54, Wanita)</span>
+                                <span class="badge blue">Rawat Inap</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Alert Obat Berisiko Tinggi</h3>
+                    </div>
+
+                    <div class="alert-item danger">
+                        <div style="flex: 1;">
+                            <div class="alert-header">
+                                <div class="alert-icon danger">⚠️</div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--danger-red); font-weight: 700;">Drug-Drug Interaction</div>
+                                </div>
+                            </div>
+                            <div class="alert-content">
+                                <div class="alert-drugs">Ibuprofen + Warfarin</div>
+                                <div class="alert-description">
+                                    Ditemukan interaksi antara Ibuprofen dan Warfarin yang meningkatkan risiko pendarahan.
+                                </div>
+                                <div class="alert-recommendation">
+                                    <span><strong>Sistem Rekomendasi:</strong> Ganti Celecoxib</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert-actions">
+                            <button class="btn btn-success">Terima</button>
+                            <button class="btn btn-danger">Abaikan</button>
+                        </div>
+                    </div>
+
+                    <div class="alert-item warning">
+                        <div style="flex: 1;">
+                            <div class="alert-header">
+                                <div class="alert-icon warning">⚠️</div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--warning-orange); font-weight: 700;">High Dose</div>
+                                </div>
+                            </div>
+                            <div class="alert-content">
+                                <div class="alert-drugs">Paracetamol 1000mg</div>
+                                <div class="alert-description">
+                                    Dosis melebihi batas maksimal harian yang direkomendasikan.
+                                </div>
+                                <div class="alert-recommendation">
+                                    <span><strong>Sistem Rekomendasi:</strong> Kurangi dosis menjadi 500mg</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert-actions">
+                            <button class="btn btn-success">Terima</button>
+                            <button class="btn btn-danger">Abaikan</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Dashboard Page -->
+            <div id="adminPage" class="page-content hidden">
+                <div class="stats-grid">
+                    <div class="stat-card" style="cursor: pointer;" onclick="showAdminDetail('users')">
+                        <div class="stat-info">
+                            <h3>324</h3>
+                            <p>Kelola User</p>
+                            <div style="font-size: 11px; color: var(--text-gray); margin-top: 4px;">Klik untuk detail</div>
+                        </div>
+                        <div class="stat-icon blue">👥</div>
+                    </div>
+                    <div class="stat-card" style="cursor: pointer;" onclick="showAdminDetail('active-users')">
+                        <div class="stat-info">
+                            <h3>45</h3>
+                            <p>Active Users</p>
+                            <div style="font-size: 11px; color: var(--text-gray); margin-top: 4px;">Klik untuk detail</div>
+                        </div>
+                        <div class="stat-icon teal">👤</div>
+                    </div>
+                    <div class="stat-card" style="cursor: pointer;" onclick="showAdminDetail('medications')">
+                        <div class="stat-info">
+                            <h3>452</h3>
+                            <p>Kelola Data Obat</p>
+                            <div style="font-size: 11px; color: var(--text-gray); margin-top: 4px;">Klik untuk detail</div>
+                        </div>
+                        <div class="stat-icon blue">💊</div>
+                    </div>
+                    <div class="stat-card" style="cursor: pointer;" onclick="showAdminDetail('database')">
+                        <div class="stat-info">
+                            <h3>2.4 GB</h3>
+                            <p>Database Size</p>
+                            <div style="font-size: 11px; color: var(--text-gray); margin-top: 4px;">Klik untuk detail</div>
+                        </div>
+                        <div class="stat-icon teal">🗄️</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Database Obat</h3>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nama Obat</th>
+                                <th>Dosis</th>
+                                <th>Kategori</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="font-weight: 700;">Paracetamol</td>
+                                <td>500 mg</td>
+                                <td>Analgesik</td>
+                                <td><span class="badge blue">Aktif</span></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 700;">Amoxicillin</td>
+                                <td>500 mg</td>
+                                <td>Antibiotik</td>
+                                <td><span class="badge blue">Aktif</span></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 700;">Ibuprofen</td>
+                                <td>400 mg</td>
+                                <td>Anti-inflamasi</td>
+                                <td><span class="badge blue">Aktif</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Patients Page -->
+            <div id="patientsPage" class="page-content hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Daftar Pasien</h3>
+                        <div style="display: flex; gap: 12px;">
+                            <input type="text" id="searchPatient" class="form-input" placeholder="🔍 Cari nama pasien..." style="width: 300px; padding: 10px 16px;">
+                            <button class="btn btn-primary" style="padding: 10px 24px; white-space: nowrap;">+ Tambah Pasien</button>
+                        </div>
+                    </div>
+
+                    <div id="patientsList">
+                        <div class="patient-card" style="cursor: pointer; transition: all 0.3s ease;" onclick="selectPatient('Aisyah Rahman', '54, Wanita', 'Rawat Inap')">
+                            <div class="patient-header">
+                                <div style="display: flex; align-items: center; gap: 16px;">
+                                    <div class="user-avatar" style="width: 50px; height: 50px; font-size: 20px;">AR</div>
+                                    <div>
+                                        <div class="patient-name">Aisyah Rahman</div>
+                                        <div class="patient-info">
+                                            <span>👤 54 Tahun, Wanita</span>
+                                            <span class="badge blue">Rawat Inap</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="color: var(--danger-red); font-weight: 700; font-size: 14px;">⚠️ 2 Alerts</div>
+                                    <div style="color: var(--text-gray); font-size: 12px;">Terakhir update: Hari ini</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="patient-card" style="cursor: pointer; transition: all 0.3s ease;" onclick="selectPatient('Budi Santoso', '67, Pria', 'Rawat Jalan')">
+                            <div class="patient-header">
+                                <div style="display: flex; align-items: center; gap: 16px;">
+                                    <div class="user-avatar" style="width: 50px; height: 50px; font-size: 20px; background: linear-gradient(135deg, #10b981, #059669);">BS</div>
+                                    <div>
+                                        <div class="patient-name">Budi Santoso</div>
+                                        <div class="patient-info">
+                                            <span>👤 67 Tahun, Pria</span>
+                                            <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success-green);">Rawat Jalan</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="color: var(--success-green); font-weight: 700; font-size: 14px;">✓ Tidak ada alert</div>
+                                    <div style="color: var(--text-gray); font-size: 12px;">Terakhir update: Kemarin</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="patient-card" style="cursor: pointer; transition: all 0.3s ease;" onclick="selectPatient('Citra Dewi', '42, Wanita', 'Rawat Inap')">
+                            <div class="patient-header">
+                                <div style="display: flex; align-items: center; gap: 16px;">
+                                    <div class="user-avatar" style="width: 50px; height: 50px; font-size: 20px; background: linear-gradient(135deg, #f59e0b, #d97706);">CD</div>
+                                    <div>
+                                        <div class="patient-name">Citra Dewi</div>
+                                        <div class="patient-info">
+                                            <span>👤 42 Tahun, Wanita</span>
+                                            <span class="badge blue">Rawat Inap</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="color: var(--warning-orange); font-weight: 700; font-size: 14px;">⚠️ 1 Alert</div>
+                                    <div style="color: var(--text-gray); font-size: 12px;">Terakhir update: Hari ini</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="patient-card" style="cursor: pointer; transition: all 0.3s ease;" onclick="selectPatient('Darmawan Putra', '58, Pria', 'Rawat Inap')">
+                            <div class="patient-header">
+                                <div style="display: flex; align-items: center; gap: 16px;">
+                                    <div class="user-avatar" style="width: 50px; height: 50px; font-size: 20px; background: linear-gradient(135deg, #8b5cf6, #7c3aed);">DP</div>
+                                    <div>
+                                        <div class="patient-name">Darmawan Putra</div>
+                                        <div class="patient-info">
+                                            <span>👤 58 Tahun, Pria</span>
+                                            <span class="badge blue">Rawat Inap</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="color: var(--danger-red); font-weight: 700; font-size: 14px;">⚠️ 3 Alerts</div>
+                                    <div style="color: var(--text-gray); font-size: 12px;">Terakhir update: 2 jam lalu</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="patient-card" style="cursor: pointer; transition: all 0.3s ease;" onclick="selectPatient('Endang Sari', '35, Wanita', 'Rawat Jalan')">
+                            <div class="patient-header">
+                                <div style="display: flex; align-items: center; gap: 16px;">
+                                    <div class="user-avatar" style="width: 50px; height: 50px; font-size: 20px; background: linear-gradient(135deg, #ec4899, #db2777);">ES</div>
+                                    <div>
+                                        <div class="patient-name">Endang Sari</div>
+                                        <div class="patient-info">
+                                            <span>👤 35 Tahun, Wanita</span>
+                                            <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success-green);">Rawat Jalan</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="color: var(--success-green); font-weight: 700; font-size: 14px;">✓ Tidak ada alert</div>
+                                    <div style="color: var(--text-gray); font-size: 12px;">Terakhir update: 3 hari lalu</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Page -->
+            <div id="alertsPage" class="page-content hidden">
+                <!-- Alert Statistics -->
+                <div class="stats-grid" style="margin-bottom: 30px;">
+                    <div class="stat-card" style="border-left: 4px solid var(--danger-red); cursor: pointer;" onclick="showAlertDetail('critical')">
+                        <div class="stat-info">
+                            <h3>12</h3>
+                            <p>Critical Alerts</p>
+                            <div style="font-size: 11px; color: var(--text-gray); margin-top: 4px;">Klik untuk detail</div>
+                        </div>
+                        <div class="stat-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--danger-red);">🚨</div>
+                    </div>
+                    <div class="stat-card" style="border-left: 4px solid var(--warning-orange); cursor: pointer;" onclick="showAlertDetail('warning')">
+                        <div class="stat-info">
+                            <h3>28</h3>
+                            <p>Warning Alerts</p>
+                            <div style="font-size: 11px; color: var(--text-gray); margin-top: 4px;">Klik untuk detail</div>
+                        </div>
+                        <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning-orange);">⚠️</div>
+                    </div>
+                    <div class="stat-card" style="border-left: 4px solid var(--success-green); cursor: pointer;" onclick="showAlertDetail('resolved')">
+                        <div class="stat-info">
+                            <h3>156</h3>
+                            <p>Resolved</p>
+                            <div style="font-size: 11px; color: var(--text-gray); margin-top: 4px;">Klik untuk detail</div>
+                        </div>
+                        <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success-green);">✓</div>
+                    </div>
+                    <div class="stat-card" style="border-left: 4px solid var(--primary-blue); cursor: pointer;" onclick="showAlertDetail('acceptance')">
+                        <div class="stat-info">
+                            <h3>87%</h3>
+                            <p>Acceptance Rate</p>
+                            <div style="font-size: 11px; color: var(--text-gray); margin-top: 4px;">Klik untuk detail</div>
+                        </div>
+                        <div class="stat-icon blue">📊</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Semua Alert Obat</h3>
+                        <div style="display: flex; gap: 12px;">
+                            <select class="form-input" id="alertFilter" style="width: 200px; padding: 10px 16px;" onchange="filterAlerts()">
+                                <option value="all">Semua Alert</option>
+                                <option value="critical">Critical</option>
+                                <option value="warning">Warning</option>
+                                <option value="resolved">Resolved</option>
+                            </select>
+                            <input type="text" id="searchAlert" class="form-input" placeholder="🔍 Cari alert atau pasien..." style="width: 300px; padding: 10px 16px;">
+                        </div>
+                    </div>
+
+                    <div id="alertsList">
+                        <!-- Critical Alert 1 -->
+                        <div class="alert-item danger" data-type="critical" data-patient="Aisyah Rahman">
+                            <div style="flex: 1;">
+                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                    <div class="alert-header" style="margin-bottom: 0;">
+                                        <div class="alert-icon danger">🚨</div>
+                                        <div>
+                                            <div style="font-size: 12px; color: var(--danger-red); font-weight: 700;">CRITICAL - DRUG-DRUG INTERACTION</div>
+                                            <div style="font-size: 12px; color: var(--text-gray); margin-top: 2px;">Pasien: Aisyah Rahman • 54 Tahun, Wanita</div>
+                                        </div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-size: 11px; color: var(--text-gray);">2 jam yang lalu</div>
+                                    </div>
+                                </div>
+                                <div class="alert-content">
+                                    <div class="alert-drugs">Ibuprofen 400mg + Warfarin 5mg</div>
+                                    <div class="alert-description">
+                                        Kombinasi NSAID dengan antikoagulan meningkatkan risiko perdarahan gastrointestinal hingga 3x lipat. 
+                                        Interaksi dapat menyebabkan perpanjangan waktu protrombin.
+                                    </div>
+                                    <div class="alert-recommendation">
+                                        <span><strong>Rekomendasi Sistem:</strong> Ganti Ibuprofen dengan Celecoxib 200mg atau Paracetamol 500mg</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert-actions">
+                                <button class="btn btn-success" onclick="acceptAlertFromList(this)">Terima</button>
+                                <button class="btn btn-danger" onclick="dismissAlertFromList(this)">Abaikan</button>
+                            </div>
+                        </div>
+
+                        <!-- Critical Alert 2 -->
+                        <div class="alert-item danger" data-type="critical" data-patient="Darmawan Putra">
+                            <div style="flex: 1;">
+                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                    <div class="alert-header" style="margin-bottom: 0;">
+                                        <div class="alert-icon danger">🚨</div>
+                                        <div>
+                                            <div style="font-size: 12px; color: var(--danger-red); font-weight: 700;">CRITICAL - CONTRAINDICATION</div>
+                                            <div style="font-size: 12px; color: var(--text-gray); margin-top: 2px;">Pasien: Darmawan Putra • 58 Tahun, Pria</div>
+                                        </div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-size: 11px; color: var(--text-gray);">3 jam yang lalu</div>
+                                    </div>
+                                </div>
+                                <div class="alert-content">
+                                    <div class="alert-drugs">Metformin 1000mg</div>
+                                    <div class="alert-description">
+                                        Kontraindikasi dengan kondisi gagal ginjal kronis (eGFR 28 ml/min). Risiko tinggi asidosis laktat yang mengancam jiwa.
+                                    </div>
+                                    <div class="alert-recommendation">
+                                        <span><strong>Rekomendasi Sistem:</strong> Hentikan Metformin, pertimbangkan Insulin atau DPP-4 inhibitor</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert-actions">
+                                <button class="btn btn-success" onclick="acceptAlertFromList(this)">Terima</button>
+                                <button class="btn btn-danger" onclick="dismissAlertFromList(this)">Abaikan</button>
+                            </div>
+                        </div>
+
+                        <!-- Warning Alert 1 -->
+                        <div class="alert-item warning" data-type="warning" data-patient="Aisyah Rahman">
+                            <div style="flex: 1;">
+                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                    <div class="alert-header" style="margin-bottom: 0;">
+                                        <div class="alert-icon warning">⚠️</div>
+                                        <div>
+                                            <div style="font-size: 12px; color: var(--warning-orange); font-weight: 700;">WARNING - DOSE ADJUSTMENT</div>
+                                            <div style="font-size: 12px; color: var(--text-gray); margin-top: 2px;">Pasien: Aisyah Rahman • 54 Tahun, Wanita</div>
+                                        </div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-size: 11px; color: var(--text-gray);">4 jam yang lalu</div>
+                                    </div>
+                                </div>
+                                <div class="alert-content">
+                                    <div class="alert-drugs">Metformin 1000mg</div>
+                                    <div class="alert-description">
+                                        Dosis perlu disesuaikan berdasarkan fungsi ginjal (eGFR 45 ml/min). Risiko akumulasi dan efek samping meningkat.
+                                    </div>
+                                    <div class="alert-recommendation">
+                                        <span><strong>Rekomendasi Sistem:</strong> Kurangi dosis menjadi 500mg 2x sehari</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert-actions">
+                                <button class="btn btn-success" onclick="acceptAlertFromList(this)">Terima</button>
+                                <button class="btn btn-danger" onclick="dismissAlertFromList(this)">Abaikan</button>
+                            </div>
+                        </div>
+
+                        <!-- Warning Alert 2 -->
+                        <div class="alert-item warning" data-type="warning" data-patient="Citra Dewi">
+                            <div style="flex: 1;">
+                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                    <div class="alert-header" style="margin-bottom: 0;">
+                                        <div class="alert-icon warning">⚠️</div>
+                                        <div>
+                                            <div style="font-size: 12px; color: var(--warning-orange); font-weight: 700;">WARNING - HIGH DOSE</div>
+                                            <div style="font-size: 12px; color: var(--text-gray); margin-top: 2px;">Pasien: Citra Dewi • 42 Tahun, Wanita</div>
+                                        </div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-size: 11px; color: var(--text-gray);">5 jam yang lalu</div>
+                                    </div>
+                                </div>
+                                <div class="alert-content">
+                                    <div class="alert-drugs">Paracetamol 1000mg</div>
+                                    <div class="alert-description">
+                                        Dosis melebihi batas maksimal harian yang direkomendasikan (4000mg). Risiko hepatotoksisitas meningkat.
+                                    </div>
+                                    <div class="alert-recommendation">
+                                        <span><strong>Rekomendasi Sistem:</strong> Kurangi dosis menjadi 500mg atau tingkatkan interval pemberian</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert-actions">
+                                <button class="btn btn-success" onclick="acceptAlertFromList(this)">Terima</button>
+                                <button class="btn btn-danger" onclick="dismissAlertFromList(this)">Abaikan</button>
+                            </div>
+                        </div>
+
+                        <!-- Warning Alert 3 -->
+                        <div class="alert-item warning" data-type="warning" data-patient="Darmawan Putra">
+                            <div style="flex: 1;">
+                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                    <div class="alert-header" style="margin-bottom: 0;">
+                                        <div class="alert-icon warning">⚠️</div>
+                                        <div>
+                                            <div style="font-size: 12px; color: var(--warning-orange); font-weight: 700;">WARNING - DRUG-FOOD INTERACTION</div>
+                                            <div style="font-size: 12px; color: var(--text-gray); margin-top: 2px;">Pasien: Darmawan Putra • 58 Tahun, Pria</div>
+                                        </div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-size: 11px; color: var(--text-gray);">1 hari yang lalu</div>
+                                    </div>
+                                </div>
+                                <div class="alert-content">
+                                    <div class="alert-drugs">Warfarin 5mg</div>
+                                    <div class="alert-description">
+                                        Interaksi dengan makanan tinggi vitamin K dapat mengurangi efektivitas antikoagulan. Monitor INR secara ketat.
+                                    </div>
+                                    <div class="alert-recommendation">
+                                        <span><strong>Rekomendasi Sistem:</strong> Edukasi pasien untuk konsumsi vitamin K yang konsisten, monitor INR setiap minggu</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert-actions">
+                                <button class="btn btn-success" onclick="acceptAlertFromList(this)">Terima</button>
+                                <button class="btn btn-danger" onclick="dismissAlertFromList(this)">Abaikan</button>
+                            </div>
+                        </div>
+
+                        <!-- Resolved Alert Example -->
+                        <div class="alert-item" data-type="resolved" data-patient="Budi Santoso" style="background: rgba(16, 185, 129, 0.05); opacity: 0.7;">
+                            <div style="flex: 1;">
+                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                    <div class="alert-header" style="margin-bottom: 0;">
+                                        <div class="alert-icon" style="background: var(--success-green); color: var(--white);">✓</div>
+                                        <div>
+                                            <div style="font-size: 12px; color: var(--success-green); font-weight: 700;">RESOLVED - DRUG-DRUG INTERACTION</div>
+                                            <div style="font-size: 12px; color: var(--text-gray); margin-top: 2px;">Pasien: Budi Santoso • 67 Tahun, Pria</div>
+                                        </div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-size: 11px; color: var(--text-gray);">2 hari yang lalu</div>
+                                        <div style="font-size: 11px; color: var(--success-green); font-weight: 700;">Diterima oleh Dr. Andi</div>
+                                    </div>
+                                </div>
+                                <div class="alert-content">
+                                    <div class="alert-drugs">Aspirin + Clopidogrel</div>
+                                    <div class="alert-description">
+                                        Kombinasi antiplatelet meningkatkan risiko perdarahan. Rekomendasi diterima dan Clopidogrel diganti dengan Ticagrelor.
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="padding: 12px; background: rgba(16, 185, 129, 0.1); border-radius: 12px;">
+                                <div style="font-size: 12px; color: var(--success-green); font-weight: 700;">✓ Alert Resolved</div>
+                            </div>
+                        </div>
+
+                        <div class="alert-item" data-type="resolved" data-patient="Endang Sari" style="background: rgba(16, 185, 129, 0.05); opacity: 0.7;">
+                            <div style="flex: 1;">
+                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                    <div class="alert-header" style="margin-bottom: 0;">
+                                        <div class="alert-icon" style="background: var(--success-green); color: var(--white);">✓</div>
+                                        <div>
+                                            <div style="font-size: 12px; color: var(--success-green); font-weight: 700;">RESOLVED - ALLERGY WARNING</div>
+                                            <div style="font-size: 12px; color: var(--text-gray); margin-top: 2px;">Pasien: Endang Sari • 35 Tahun, Wanita</div>
+                                        </div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-size: 11px; color: var(--text-gray);">3 hari yang lalu</div>
+                                        <div style="font-size: 11px; color: var(--success-green); font-weight: 700;">Diterima oleh Dr. Andi</div>
+                                    </div>
+                                </div>
+                                <div class="alert-content">
+                                    <div class="alert-drugs">Penicillin</div>
+                                    <div class="alert-description">
+                                        Pasien memiliki riwayat alergi Penicillin. Alert diterima dan antibiotik diganti dengan Azithromycin.
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="padding: 12px; background: rgba(16, 185, 129, 0.1); border-radius: 12px;">
+                                <div style="font-size: 12px; color: var(--success-green); font-weight: 700;">✓ Alert Resolved</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patient Detail Page -->
+            <div id="patientDetailPage" class="page-content hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Detail Pasien</h3>
+                        <button class="btn btn-secondary" onclick="showPage('patients')">← Kembali ke Daftar Pasien</button>
+                    </div>
+
+                    <div class="patient-card" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%); border: 2px solid var(--primary-blue);">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 20px;">
+                            <div style="display: flex; gap: 20px;">
+                                <div class="user-avatar" id="patientAvatar" style="width: 80px; height: 80px; font-size: 32px;">AR</div>
+                                <div>
+                                    <h2 id="patientName" style="font-size: 28px; font-weight: 800; margin-bottom: 8px;">Aisyah Rahman</h2>
+                                    <div style="display: flex; gap: 16px; margin-bottom: 8px;">
+                                        <span id="patientAge" style="color: var(--text-gray); font-weight: 600;">👤 54 Tahun</span>
+                                        <span id="patientGender" style="color: var(--text-gray); font-weight: 600;">Wanita</span>
+                                        <span id="patientStatus" class="badge blue">Rawat Inap</span>
+                                    </div>
+                                    <div style="color: var(--text-gray); font-size: 14px;">
+                                        <div>📞 No. RM: <strong>RM-2024-001234</strong></div>
+                                        <div>🏥 Ruang: <strong>Melati 3 - Bed 12</strong></div>
+                                        <div>📅 Tanggal Masuk: <strong>25 Januari 2026</strong></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <button class="btn btn-primary" style="padding: 10px 20px; margin-bottom: 8px;">✏️ Edit Data</button>
+                                <div id="patientAlertCount" style="color: var(--danger-red); font-weight: 700; font-size: 16px;">⚠️ 2 Active Alerts</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Diagnosis & Kondisi -->
+                    <div class="card" style="background: rgba(248, 250, 252, 0.5);">
+                        <h4 style="font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                            📋 Diagnosis & Kondisi Medis
+                        </h4>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+                            <div style="background: var(--white); padding: 12px; border-radius: 12px; border-left: 4px solid var(--danger-red);">
+                                <div style="font-weight: 700; color: var(--text-dark);">Hipertensi</div>
+                                <div style="font-size: 12px; color: var(--text-gray);">Sejak 2020</div>
+                            </div>
+                            <div style="background: var(--white); padding: 12px; border-radius: 12px; border-left: 4px solid var(--warning-orange);">
+                                <div style="font-weight: 700; color: var(--text-dark);">Diabetes Mellitus Tipe 2</div>
+                                <div style="font-size: 12px; color: var(--text-gray);">Sejak 2018</div>
+                            </div>
+                            <div style="background: var(--white); padding: 12px; border-radius: 12px; border-left: 4px solid var(--primary-blue);">
+                                <div style="font-weight: 700; color: var(--text-dark);">Arthritis</div>
+                                <div style="font-size: 12px; color: var(--text-gray);">Sejak 2022</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alerts Aktif -->
+                    <div class="card">
+                        <div class="card-header" style="margin-bottom: 20px;">
+                            <h4 style="font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                                ⚠️ Alert Obat Aktif
+                            </h4>
+                        </div>
+
+                        <div class="alert-item danger">
+                            <div style="flex: 1;">
+                                <div class="alert-header">
+                                    <div class="alert-icon danger">⚠️</div>
+                                    <div>
+                                        <div style="font-size: 12px; color: var(--danger-red); font-weight: 700;">DRUG-DRUG INTERACTION - HIGH RISK</div>
+                                    </div>
+                                </div>
+                                <div class="alert-content">
+                                    <div class="alert-drugs">Ibuprofen 400mg + Warfarin 5mg</div>
+                                    <div class="alert-description">
+                                        Kombinasi NSAID dengan antikoagulan meningkatkan risiko perdarahan gastrointestinal hingga 3x lipat. 
+                                        Interaksi dapat menyebabkan perpanjangan waktu protrombin dan peningkatan INR.
+                                    </div>
+                                    <div class="alert-recommendation">
+                                        <span><strong>Sistem Rekomendasi:</strong> Ganti Ibuprofen dengan Celecoxib 200mg atau Paracetamol 500mg</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert-actions">
+                                <button class="btn btn-success" onclick="acceptAlert(this)">Terima</button>
+                                <button class="btn btn-danger" onclick="dismissAlert(this)">Abaikan</button>
+                            </div>
+                        </div>
+
+                        <div class="alert-item warning">
+                            <div style="flex: 1;">
+                                <div class="alert-header">
+                                    <div class="alert-icon warning">⚠️</div>
+                                    <div>
+                                        <div style="font-size: 12px; color: var(--warning-orange); font-weight: 700;">DOSE ADJUSTMENT NEEDED</div>
+                                    </div>
+                                </div>
+                                <div class="alert-content">
+                                    <div class="alert-drugs">Metformin 1000mg</div>
+                                    <div class="alert-description">
+                                        Dosis perlu disesuaikan berdasarkan fungsi ginjal pasien (eGFR 45 ml/min/1.73m²). 
+                                        Risiko asidosis laktat meningkat pada pasien dengan gangguan fungsi ginjal.
+                                    </div>
+                                    <div class="alert-recommendation">
+                                        <span><strong>Sistem Rekomendasi:</strong> Kurangi dosis menjadi 500mg 2x sehari</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert-actions">
+                                <button class="btn btn-success" onclick="acceptAlert(this)">Terima</button>
+                                <button class="btn btn-danger" onclick="dismissAlert(this)">Abaikan</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Daftar Obat -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 style="font-weight: 700;">💊 Daftar Obat Aktif</h4>
+                            <button class="btn btn-primary" onclick="showAddMedicationModal()">+ Tambah Obat</button>
+                        </div>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nama Obat</th>
+                                    <th>Dosis</th>
+                                    <th>Frekuensi</th>
+                                    <th>Rute</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="medicationTableBody">
+                                <tr>
+                                    <td style="font-weight: 700;">Ibuprofen</td>
+                                    <td>400 mg</td>
+                                    <td>3x sehari</td>
+                                    <td>Oral</td>
+                                    <td><span class="badge" style="background: rgba(239, 68, 68, 0.1); color: var(--danger-red);">⚠️ Alert</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="editMedication('Ibuprofen')">Edit</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 700;">Warfarin</td>
+                                    <td>5 mg</td>
+                                    <td>1x sehari</td>
+                                    <td>Oral</td>
+                                    <td><span class="badge" style="background: rgba(239, 68, 68, 0.1); color: var(--danger-red);">⚠️ Alert</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="editMedication('Warfarin')">Edit</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 700;">Metformin</td>
+                                    <td>1000 mg</td>
+                                    <td>2x sehari</td>
+                                    <td>Oral</td>
+                                    <td><span class="badge" style="background: rgba(245, 158, 11, 0.1); color: var(--warning-orange);">⚠️ Warning</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="editMedication('Metformin')">Edit</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 700;">Amlodipine</td>
+                                    <td>10 mg</td>
+                                    <td>1x sehari</td>
+                                    <td>Oral</td>
+                                    <td><span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success-green);">✓ Aman</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="editMedication('Amlodipine')">Edit</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 700;">Atorvastatin</td>
+                                    <td>20 mg</td>
+                                    <td>1x sehari (malam)</td>
+                                    <td>Oral</td>
+                                    <td><span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success-green);">✓ Aman</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="editMedication('Atorvastatin')">Edit</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Riwayat Lab -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 style="font-weight: 700;">🧪 Hasil Lab Terbaru</h4>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                            <div style="padding: 16px; background: rgba(248, 250, 252, 0.8); border-radius: 12px;">
+                                <div style="font-size: 12px; color: var(--text-gray); margin-bottom: 4px;">Gula Darah Puasa</div>
+                                <div style="font-size: 24px; font-weight: 800; color: var(--text-dark);">145 mg/dL</div>
+                                <div style="font-size: 11px; color: var(--warning-orange); font-weight: 700;">↑ Tinggi (Normal: 70-100)</div>
+                            </div>
+                            <div style="padding: 16px; background: rgba(248, 250, 252, 0.8); border-radius: 12px;">
+                                <div style="font-size: 12px; color: var(--text-gray); margin-bottom: 4px;">HbA1c</div>
+                                <div style="font-size: 24px; font-weight: 800; color: var(--text-dark);">7.2%</div>
+                                <div style="font-size: 11px; color: var(--warning-orange); font-weight: 700;">↑ Tinggi (Normal: <5.7%)</div>
+                            </div>
+                            <div style="padding: 16px; background: rgba(248, 250, 252, 0.8); border-radius: 12px;">
+                                <div style="font-size: 12px; color: var(--text-gray); margin-bottom: 4px;">INR</div>
+                                <div style="font-size: 24px; font-weight: 800; color: var(--text-dark);">2.5</div>
+                                <div style="font-size: 11px; color: var(--success-green); font-weight: 700;">✓ Normal (Target: 2.0-3.0)</div>
+                            </div>
+                            <div style="padding: 16px; background: rgba(248, 250, 252, 0.8); border-radius: 12px;">
+                                <div style="font-size: 12px; color: var(--text-gray); margin-bottom: 4px;">eGFR</div>
+                                <div style="font-size: 24px; font-weight: 800; color: var(--text-dark);">45 ml/min</div>
+                                <div style="font-size: 11px; color: var(--warning-orange); font-weight: 700;">↓ Rendah (Normal: >90)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alert Detail Page -->
+            <div id="alertDetailPage" class="page-content hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Detail Alert Obat</h3>
+                        <button class="btn btn-secondary" onclick="showPage('dashboard')">← Kembali</button>
+                    </div>
+
+                    <div style="padding: 20px; background: rgba(239, 68, 68, 0.05); border-radius: 16px; margin-bottom: 24px;">
+                        <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px;">
+                            <div class="alert-icon danger" style="width: 50px; height: 50px; font-size: 24px;">⚠️</div>
+                            <div>
+                                <div style="font-size: 12px; color: var(--danger-red); font-weight: 700; margin-bottom: 4px;">DRUG-DRUG INTERACTION</div>
+                                <div style="font-size: 24px; font-weight: 800; color: var(--text-dark);">Ibuprofen + Warfarin</div>
+                            </div>
+                        </div>
+
+                        <div style="background: var(--white); padding: 20px; border-radius: 12px; margin-bottom: 16px;">
+                            <h4 style="font-weight: 700; margin-bottom: 12px;">Risiko:</h4>
+                            <p style="color: var(--text-gray); line-height: 1.6;">
+                                Ditemukan interaksi antara Ibuprofen dan Warfarin yang meningkatkan risiko pendarahan. 
+                                Kombinasi NSAID dengan antikoagulan dapat menyebabkan peningkatan risiko perdarahan gastrointestinal dan komplikasi lainnya.
+                            </p>
+                        </div>
+
+                        <div style="background: var(--white); padding: 20px; border-radius: 12px;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                                <span style="width: 24px; height: 24px; border-radius: 50%; background: rgba(16, 185, 129, 0.1); color: var(--success-green); display: flex; align-items: center; justify-content: center; font-weight: 700;">✓</span>
+                                <h4 style="font-weight: 700;">Sistem Rekomendasi:</h4>
+                            </div>
+                            <p style="color: var(--text-gray); line-height: 1.6; margin-bottom: 8px;">
+                                <strong>Ganti dengan:</strong> Celecoxib
+                            </p>
+                            <p style="color: var(--text-gray); line-height: 1.6;">
+                                Celecoxib memiliki risiko interaksi yang lebih rendah dengan Warfarin dan lebih aman untuk pasien yang sedang menjalani terapi antikoagulan.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                        <button class="btn btn-success" style="padding: 14px 32px;">Terima Rekomendasi</button>
+                        <button class="btn btn-danger" style="padding: 14px 32px;">Abaikan Alert</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Tambah Pasien -->
+    <div id="addPatientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">➕ Tambah Pasien Baru</h3>
+                <button class="close-btn" onclick="closeModal('addPatientModal')">×</button>
+            </div>
+            <form id="addPatientForm" onsubmit="addNewPatient(event)">
+                <div class="form-group">
+                    <label class="form-label">Nama Lengkap</label>
+                    <input type="text" class="form-input" id="newPatientName" placeholder="Masukkan nama lengkap" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Umur</label>
+                        <input type="number" class="form-input" id="newPatientAge" placeholder="Umur" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Jenis Kelamin</label>
+                        <select class="form-input" id="newPatientGender" required>
+                            <option value="">Pilih</option>
+                            <option value="Pria">Pria</option>
+                            <option value="Wanita">Wanita</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">No. Rekam Medis</label>
+                        <input type="text" class="form-input" id="newPatientRM" placeholder="RM-XXXX-XXXXXX" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-input" id="newPatientStatus" required>
+                            <option value="">Pilih</option>
+                            <option value="Rawat Inap">Rawat Inap</option>
+                            <option value="Rawat Jalan">Rawat Jalan</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ruang/Kamar</label>
+                    <input type="text" class="form-input" id="newPatientRoom" placeholder="Contoh: Melati 3 - Bed 12">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Diagnosis</label>
+                    <textarea class="form-input" id="newPatientDiagnosis" placeholder="Masukkan diagnosis utama" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn-primary" style="margin-top: 20px;">Simpan Pasien</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Obat -->
+    <div id="addMedicationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">💊 Tambah Obat</h3>
+                <button class="close-btn" onclick="closeModal('addMedicationModal')">×</button>
+            </div>
+            <form id="addMedicationForm" onsubmit="addNewMedication(event)">
+                <div class="form-group">
+                    <label class="form-label">Nama Obat</label>
+                    <input type="text" class="form-input" id="newMedName" placeholder="Masukkan nama obat" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Dosis</label>
+                        <input type="text" class="form-input" id="newMedDose" placeholder="Contoh: 500 mg" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Frekuensi</label>
+                        <input type="text" class="form-input" id="newMedFreq" placeholder="Contoh: 3x sehari" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Rute Pemberian</label>
+                    <select class="form-input" id="newMedRoute" required>
+                        <option value="">Pilih rute</option>
+                        <option value="Oral">Oral</option>
+                        <option value="Intravena (IV)">Intravena (IV)</option>
+                        <option value="Intramuskular (IM)">Intramuskular (IM)</option>
+                        <option value="Subkutan (SC)">Subkutan (SC)</option>
+                        <option value="Topikal">Topikal</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Catatan</label>
+                    <textarea class="form-input" id="newMedNotes" placeholder="Instruksi khusus atau catatan" rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn-primary" style="margin-top: 20px;">Tambah Obat</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Alert Detail -->
+    <div id="alertDetailModal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="alertDetailTitle">Detail Statistik Alert</h3>
+                <button class="close-btn" onclick="closeModal('alertDetailModal')">×</button>
+            </div>
+            <div id="alertDetailContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal Admin Detail -->
+    <div id="adminDetailModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="adminDetailTitle">Detail Statistik</h3>
+                <button class="close-btn" onclick="closeModal('adminDetailModal')">×</button>
+            </div>
+            <div id="adminDetailContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Login Handler dengan validasi
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.querySelector('input[type="email"]').value;
+            const password = document.querySelector('input[type="password"]').value;
+            
+            // Validasi login - terima email dan password apa saja
+            if(email && password) {
+                // Hide login page
+                document.getElementById('loginPage').style.display = 'none';
+                // Show dashboard
+                document.getElementById('doctorDashboard').classList.add('active');
+            } else {
+                alert('Mohon isi email dan password!');
+            }
+        });
+
+        // Navigation Handler
+        function showPage(pageName) {
+            // Update nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+
+            // Update page title
+            const titles = {
+                'dashboard': 'Dashboard',
+                'patients': 'Daftar Pasien',
+                'alerts': 'Alerts',
+                'settings': 'Settings'
+            };
+            document.getElementById('pageTitle').textContent = titles[pageName] || pageName;
+
+            // Show/hide pages
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.add('hidden');
+            });
+
+            if (pageName === 'dashboard') {
+                document.getElementById('dashboardPage').classList.remove('hidden');
+            } else if (pageName === 'patients') {
+                document.getElementById('patientsPage').classList.remove('hidden');
+            } else if (pageName === 'alerts') {
+                document.getElementById('alertsPage').classList.remove('hidden');
+            } else if (pageName === 'settings') {
+                document.getElementById('adminPage').classList.remove('hidden');
+                document.getElementById('pageTitle').textContent = 'Admin Dashboard';
+            }
+        }
+
+        // Filter Alerts
+        function filterAlerts() {
+            const filterValue = document.getElementById('alertFilter').value;
+            const alertItems = document.querySelectorAll('#alertsList .alert-item');
+            
+            alertItems.forEach(item => {
+                const alertType = item.getAttribute('data-type');
+                
+                if (filterValue === 'all') {
+                    item.style.display = 'flex';
+                } else if (filterValue === alertType) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Search Alerts
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchAlertInput = document.getElementById('searchAlert');
+            if(searchAlertInput) {
+                searchAlertInput.addEventListener('input', function(e) {
+                    const searchTerm = e.target.value.toLowerCase();
+                    const alertItems = document.querySelectorAll('#alertsList .alert-item');
+                    
+                    alertItems.forEach(item => {
+                        const patientName = item.getAttribute('data-patient').toLowerCase();
+                        const alertText = item.textContent.toLowerCase();
+                        
+                        if(patientName.includes(searchTerm) || alertText.includes(searchTerm)) {
+                            item.style.display = 'flex';
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                });
+            }
+        });
+
+        // Accept Alert from List
+        function acceptAlertFromList(button) {
+            const alertItem = button.closest('.alert-item');
+            const patientName = alertItem.getAttribute('data-patient');
+            
+            alertItem.style.transition = 'all 0.5s ease';
+            alertItem.style.opacity = '0';
+            alertItem.style.transform = 'translateX(-20px)';
+            
+            setTimeout(() => {
+                // Change to resolved
+                alertItem.setAttribute('data-type', 'resolved');
+                alertItem.style.background = 'rgba(16, 185, 129, 0.05)';
+                alertItem.style.opacity = '0.7';
+                alertItem.style.transform = 'translateX(0)';
+                
+                // Update icon
+                const icon = alertItem.querySelector('.alert-icon');
+                icon.style.background = 'var(--success-green)';
+                icon.innerHTML = '✓';
+                
+                // Update header
+                const headerText = alertItem.querySelector('.alert-header > div > div:first-child');
+                headerText.style.color = 'var(--success-green)';
+                headerText.textContent = 'RESOLVED - ' + headerText.textContent.split(' - ')[1];
+                
+                // Remove action buttons and add resolved status
+                const actionDiv = alertItem.querySelector('.alert-actions');
+                if(actionDiv) {
+                    actionDiv.innerHTML = `
+                        <div style="padding: 12px; background: rgba(16, 185, 129, 0.1); border-radius: 12px;">
+                            <div style="font-size: 12px; color: var(--success-green); font-weight: 700;">✓ Alert Resolved</div>
+                        </div>
+                    `;
+                }
+                
+                // Add timestamp
+                const timestamp = alertItem.querySelector('.alert-header + div');
+                if(timestamp) {
+                    timestamp.innerHTML += '<div style="font-size: 11px; color: var(--success-green); font-weight: 700; margin-top: 4px;">Diterima oleh Dr. Andi</div>';
+                }
+                
+                alertItem.style.opacity = '1';
+                
+                alert('✓ Rekomendasi diterima!\n\nPasien: ' + patientName + '\nAlert telah ditandai sebagai resolved dan perubahan akan diterapkan ke resep.');
+            }, 500);
+        }
+
+        // Dismiss Alert from List
+        function dismissAlertFromList(button) {
+            const alertItem = button.closest('.alert-item');
+            const patientName = alertItem.getAttribute('data-patient');
+            
+            if(confirm('Apakah Anda yakin ingin mengabaikan alert ini untuk pasien ' + patientName + '?\n\nAlert akan dihapus dari daftar aktif.')) {
+                alertItem.style.transition = 'all 0.5s ease';
+                alertItem.style.opacity = '0';
+                alertItem.style.transform = 'translateX(20px)';
+                
+                setTimeout(() => {
+                    alertItem.remove();
+                    alert('Alert untuk pasien ' + patientName + ' telah diabaikan.');
+                }, 500);
+            }
+        }
+
+        // Search Patient Function
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchPatient');
+            if(searchInput) {
+                searchInput.addEventListener('input', function(e) {
+                    const searchTerm = e.target.value.toLowerCase();
+                    const patientCards = document.querySelectorAll('#patientsList .patient-card');
+                    
+                    patientCards.forEach(card => {
+                        const patientName = card.querySelector('.patient-name').textContent.toLowerCase();
+                        if(patientName.includes(searchTerm)) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            }
+        });
+
+        // Select Patient Function
+        function selectPatient(name, info, status) {
+            // Set patient data
+            const nameParts = name.split(' ');
+            const initials = nameParts.map(n => n[0]).join('');
+            
+            document.getElementById('patientName').textContent = name;
+            document.getElementById('patientAvatar').textContent = initials;
+            document.getElementById('patientAge').textContent = '👤 ' + info.split(',')[0];
+            document.getElementById('patientGender').textContent = info.split(',')[1].trim();
+            document.getElementById('patientStatus').textContent = status;
+            
+            // Show patient detail page
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.add('hidden');
+            });
+            document.getElementById('patientDetailPage').classList.remove('hidden');
+            document.getElementById('pageTitle').textContent = 'Detail Pasien - ' + name;
+        }
+
+        // Modal Functions
+        function showAddPatientModal() {
+            document.getElementById('addPatientModal').classList.add('active');
+        }
+
+        function showAddMedicationModal() {
+            document.getElementById('addMedicationModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+
+        // Add New Patient
+        function addNewPatient(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('newPatientName').value;
+            const age = document.getElementById('newPatientAge').value;
+            const gender = document.getElementById('newPatientGender').value;
+            const status = document.getElementById('newPatientStatus').value;
+            
+            const nameParts = name.split(' ');
+            const initials = nameParts.map(n => n[0]).join('').toUpperCase();
+            
+            // Create new patient card
+            const newPatientCard = document.createElement('div');
+            newPatientCard.className = 'patient-card';
+            newPatientCard.style.cursor = 'pointer';
+            newPatientCard.style.transition = 'all 0.3s ease';
+            newPatientCard.onclick = function() {
+                selectPatient(name, age + ', ' + gender, status);
+            };
+            
+            const colors = [
+                'linear-gradient(135deg, #2563eb, #1e40af)',
+                'linear-gradient(135deg, #10b981, #059669)',
+                'linear-gradient(135deg, #f59e0b, #d97706)',
+                'linear-gradient(135deg, #8b5cf6, #7c3aed)',
+                'linear-gradient(135deg, #ec4899, #db2777)'
+            ];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            newPatientCard.innerHTML = `
+                <div class="patient-header">
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <div class="user-avatar" style="width: 50px; height: 50px; font-size: 20px; background: ${randomColor};">${initials}</div>
+                        <div>
+                            <div class="patient-name">${name}</div>
+                            <div class="patient-info">
+                                <span>👤 ${age} Tahun, ${gender}</span>
+                                <span class="badge ${status === 'Rawat Inap' ? 'blue' : ''}" style="${status === 'Rawat Jalan' ? 'background: rgba(16, 185, 129, 0.1); color: var(--success-green);' : ''}">${status}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="color: var(--success-green); font-weight: 700; font-size: 14px;">✓ Pasien Baru</div>
+                        <div style="color: var(--text-gray); font-size: 12px;">Baru saja ditambahkan</div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('patientsList').insertBefore(newPatientCard, document.getElementById('patientsList').firstChild);
+            
+            closeModal('addPatientModal');
+            document.getElementById('addPatientForm').reset();
+            
+            alert('✓ Pasien berhasil ditambahkan!\n\nNama: ' + name + '\nUmur: ' + age + ' tahun\nJenis Kelamin: ' + gender + '\nStatus: ' + status);
+        }
+
+        // Add New Medication
+        function addNewMedication(event) {
+            event.preventDefault();
+            
+            const medName = document.getElementById('newMedName').value;
+            const medDose = document.getElementById('newMedDose').value;
+            const medFreq = document.getElementById('newMedFreq').value;
+            const medRoute = document.getElementById('newMedRoute').value;
+            
+            const tableBody = document.getElementById('medicationTableBody');
+            const newRow = tableBody.insertRow(0);
+            
+            newRow.innerHTML = `
+                <td style="font-weight: 700;">${medName}</td>
+                <td>${medDose}</td>
+                <td>${medFreq}</td>
+                <td>${medRoute}</td>
+                <td><span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success-green);">✓ Baru Ditambahkan</span></td>
+                <td>
+                    <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="editMedication('${medName}')">Edit</button>
+                </td>
+            `;
+            
+            // Add animation
+            newRow.style.animation = 'fadeIn 0.6s ease-out';
+            
+            closeModal('addMedicationModal');
+            document.getElementById('addMedicationForm').reset();
+            
+            alert('✓ Obat berhasil ditambahkan!\n\nNama Obat: ' + medName + '\nDosis: ' + medDose + '\nFrekuensi: ' + medFreq + '\nRute: ' + medRoute);
+        }
+
+        // Edit Medication
+        function editMedication(medName) {
+            alert('Edit obat: ' + medName + '\n\nFitur edit akan segera tersedia!');
+        }
+
+        // Accept Alert
+        function acceptAlert(button) {
+            const alertItem = button.closest('.alert-item');
+            alertItem.style.transition = 'all 0.5s ease';
+            alertItem.style.opacity = '0';
+            alertItem.style.transform = 'translateX(-20px)';
+            
+            setTimeout(() => {
+                alertItem.remove();
+                alert('✓ Rekomendasi diterima dan akan diterapkan ke resep pasien.');
+            }, 500);
+        }
+
+        // Dismiss Alert
+        function dismissAlert(button) {
+            if(confirm('Apakah Anda yakin ingin mengabaikan alert ini?\n\nAlert akan ditandai sebagai "dismissed" dalam sistem.')) {
+                const alertItem = button.closest('.alert-item');
+                alertItem.style.transition = 'all 0.5s ease';
+                alertItem.style.opacity = '0';
+                alertItem.style.transform = 'translateX(20px)';
+                
+                setTimeout(() => {
+                    alertItem.remove();
+                    alert('Alert telah diabaikan.');
+                }, 500);
+            }
+        }
+
+        // Update button onclick for add patient
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update add patient button in patients page
+            const addPatientBtn = document.querySelector('#patientsPage .btn-primary');
+            if(addPatientBtn) {
+                addPatientBtn.onclick = showAddPatientModal;
+            }
+        });
+
+        // Show Alert Detail Statistics
+        function showAlertDetail(type) {
+            const modal = document.getElementById('alertDetailModal');
+            const title = document.getElementById('alertDetailTitle');
+            const content = document.getElementById('alertDetailContent');
+            
+            let detailHTML = '';
+            
+            if(type === 'critical') {
+                title.textContent = '🚨 Critical Alerts - Detail';
+                detailHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <div style="padding: 20px; background: rgba(239, 68, 68, 0.1); border-radius: 16px; border-left: 4px solid var(--danger-red); margin-bottom: 20px;">
+                            <h3 style="font-size: 24px; font-weight: 800; color: var(--danger-red); margin-bottom: 8px;">12 Critical Alerts</h3>
+                            <p style="color: var(--text-gray);">Alert yang memerlukan perhatian segera dan dapat mengancam keselamatan pasien</p>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin-bottom: 16px;">📊 Breakdown by Type:</h4>
+                        <div style="display: grid; gap: 12px;">
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">Drug-Drug Interaction (Severe)</span>
+                                <span style="font-weight: 800; color: var(--danger-red);">5 alerts</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">Contraindication</span>
+                                <span style="font-weight: 800; color: var(--danger-red);">4 alerts</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">Severe Allergy Risk</span>
+                                <span style="font-weight: 800; color: var(--danger-red);">2 alerts</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">Critical Dose Error</span>
+                                <span style="font-weight: 800; color: var(--danger-red);">1 alert</span>
+                            </div>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin: 24px 0 16px;">⏰ Response Time:</h4>
+                        <div style="padding: 16px; background: var(--bg-light); border-radius: 12px;">
+                            <div style="margin-bottom: 8px;">
+                                <span style="font-weight: 600;">Average Response Time:</span>
+                                <span style="font-weight: 800; color: var(--primary-blue); margin-left: 8px;">1.2 jam</span>
+                            </div>
+                            <div>
+                                <span style="font-weight: 600;">Fastest Response:</span>
+                                <span style="font-weight: 800; color: var(--success-green); margin-left: 8px;">15 menit</span>
+                            </div>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin: 24px 0 16px;">💡 Recommendations:</h4>
+                        <div style="padding: 16px; background: rgba(37, 99, 235, 0.05); border-radius: 12px; border-left: 4px solid var(--primary-blue);">
+                            <p style="line-height: 1.6; color: var(--text-gray);">
+                                <strong>Perhatian:</strong> Critical alerts memerlukan tindakan segera dalam 1 jam. 
+                                Pastikan untuk meninjau setiap alert dan mengambil tindakan yang sesuai untuk keselamatan pasien.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            } else if(type === 'warning') {
+                title.textContent = '⚠️ Warning Alerts - Detail';
+                detailHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <div style="padding: 20px; background: rgba(245, 158, 11, 0.1); border-radius: 16px; border-left: 4px solid var(--warning-orange); margin-bottom: 20px;">
+                            <h3 style="font-size: 24px; font-weight: 800; color: var(--warning-orange); margin-bottom: 8px;">28 Warning Alerts</h3>
+                            <p style="color: var(--text-gray);">Alert yang perlu perhatian tetapi tidak mengancam jiwa secara langsung</p>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin-bottom: 16px;">📊 Breakdown by Type:</h4>
+                        <div style="display: grid; gap: 12px;">
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">Dose Adjustment Needed</span>
+                                <span style="font-weight: 800; color: var(--warning-orange);">12 alerts</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">Drug-Drug Interaction (Moderate)</span>
+                                <span style="font-weight: 800; color: var(--warning-orange);">8 alerts</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">High Dose Warning</span>
+                                <span style="font-weight: 800; color: var(--warning-orange);">5 alerts</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">Drug-Food Interaction</span>
+                                <span style="font-weight: 800; color: var(--warning-orange);">3 alerts</span>
+                            </div>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin: 24px 0 16px;">📈 Trend Analysis:</h4>
+                        <div style="padding: 16px; background: var(--bg-light); border-radius: 12px;">
+                            <div style="margin-bottom: 8px;">
+                                <span style="font-weight: 600;">Minggu ini:</span>
+                                <span style="font-weight: 800; color: var(--warning-orange); margin-left: 8px;">+15% dari minggu lalu</span>
+                            </div>
+                            <div>
+                                <span style="font-weight: 600;">Most Common:</span>
+                                <span style="font-weight: 800; margin-left: 8px;">Dose Adjustment (43%)</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if(type === 'resolved') {
+                title.textContent = '✓ Resolved Alerts - Detail';
+                detailHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <div style="padding: 20px; background: rgba(16, 185, 129, 0.1); border-radius: 16px; border-left: 4px solid var(--success-green); margin-bottom: 20px;">
+                            <h3 style="font-size: 24px; font-weight: 800; color: var(--success-green); margin-bottom: 8px;">156 Resolved Alerts</h3>
+                            <p style="color: var(--text-gray);">Alert yang telah ditangani dan diselesaikan oleh tim medis</p>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin-bottom: 16px;">📊 Resolution Breakdown:</h4>
+                        <div style="display: grid; gap: 12px;">
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">Rekomendasi Diterima</span>
+                                <span style="font-weight: 800; color: var(--success-green);">136 alerts (87%)</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">Diabaikan dengan Alasan</span>
+                                <span style="font-weight: 800; color: var(--text-gray);">20 alerts (13%)</span>
+                            </div>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin: 24px 0 16px;">👨‍⚕️ Top Contributors:</h4>
+                        <div style="display: grid; gap: 12px;">
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div class="user-avatar" style="width: 40px; height: 40px;">DW</div>
+                                    <span style="font-weight: 600;">Dr. Andi Wijaya</span>
+                                </div>
+                                <span style="font-weight: 800; color: var(--primary-blue);">68 resolved</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div class="user-avatar" style="width: 40px; height: 40px; background: linear-gradient(135deg, #10b981, #059669);">SR</div>
+                                    <span style="font-weight: 600;">Dr. Siti Rahayu</span>
+                                </div>
+                                <span style="font-weight: 800; color: var(--primary-blue);">52 resolved</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div class="user-avatar" style="width: 40px; height: 40px; background: linear-gradient(135deg, #f59e0b, #d97706);">BP</div>
+                                    <span style="font-weight: 600;">Dr. Budi Prasetyo</span>
+                                </div>
+                                <span style="font-weight: 800; color: var(--primary-blue);">36 resolved</span>
+                            </div>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin: 24px 0 16px;">⏱️ Average Resolution Time:</h4>
+                        <div style="padding: 16px; background: var(--bg-light); border-radius: 12px;">
+                            <div style="margin-bottom: 8px;">
+                                <span style="font-weight: 600;">Critical Alerts:</span>
+                                <span style="font-weight: 800; margin-left: 8px;">45 menit</span>
+                            </div>
+                            <div>
+                                <span style="font-weight: 600;">Warning Alerts:</span>
+                                <span style="font-weight: 800; margin-left: 8px;">2.5 jam</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if(type === 'acceptance') {
+                title.textContent = '📊 Acceptance Rate - Detail';
+                detailHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <div style="padding: 20px; background: rgba(37, 99, 235, 0.1); border-radius: 16px; border-left: 4px solid var(--primary-blue); margin-bottom: 20px;">
+                            <h3 style="font-size: 24px; font-weight: 800; color: var(--primary-blue); margin-bottom: 8px;">87% Acceptance Rate</h3>
+                            <p style="color: var(--text-gray);">Persentase rekomendasi sistem yang diterima oleh tim medis</p>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin-bottom: 16px;">📈 Breakdown by Alert Type:</h4>
+                        <div style="display: grid; gap: 12px;">
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="font-weight: 600;">Critical Alerts</span>
+                                    <span style="font-weight: 800; color: var(--success-green);">95%</span>
+                                </div>
+                                <div style="width: 100%; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: 95%; height: 100%; background: var(--success-green);"></div>
+                                </div>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="font-weight: 600;">Warning Alerts</span>
+                                    <span style="font-weight: 800; color: var(--success-green);">82%</span>
+                                </div>
+                                <div style="width: 100%; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: 82%; height: 100%; background: var(--warning-orange);"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin: 24px 0 16px;">📅 Monthly Trend:</h4>
+                        <div style="display: grid; gap: 8px;">
+                            <div style="padding: 12px 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">Januari 2026</span>
+                                <span style="font-weight: 800; color: var(--primary-blue);">87%</span>
+                            </div>
+                            <div style="padding: 12px 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">Desember 2025</span>
+                                <span style="font-weight: 800;">85%</span>
+                            </div>
+                            <div style="padding: 12px 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">November 2025</span>
+                                <span style="font-weight: 800;">83%</span>
+                            </div>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin: 24px 0 16px;">💡 Insights:</h4>
+                        <div style="padding: 16px; background: rgba(16, 185, 129, 0.05); border-radius: 12px; border-left: 4px solid var(--success-green);">
+                            <p style="line-height: 1.6; color: var(--text-gray);">
+                                <strong>Excellent Performance!</strong> Acceptance rate meningkat 4% dalam 3 bulan terakhir. 
+                                Ini menunjukkan kepercayaan tim medis terhadap rekomendasi sistem CDSS semakin tinggi.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            content.innerHTML = detailHTML;
+            modal.classList.add('active');
+        }
+
+        // Show Admin Detail Statistics
+        function showAdminDetail(type) {
+            const modal = document.getElementById('adminDetailModal');
+            const title = document.getElementById('adminDetailTitle');
+            const content = document.getElementById('adminDetailContent');
+            
+            let detailHTML = '';
+            
+            if(type === 'users') {
+                title.textContent = '👥 Kelola User - Detail';
+                detailHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <div style="padding: 20px; background: rgba(37, 99, 235, 0.1); border-radius: 16px; border-left: 4px solid var(--primary-blue); margin-bottom: 20px;">
+                            <h3 style="font-size: 24px; font-weight: 800; color: var(--primary-blue); margin-bottom: 8px;">324 Total Users</h3>
+                            <p style="color: var(--text-gray);">Total pengguna terdaftar dalam sistem CDSS</p>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin-bottom: 16px;">📊 User by Role:</h4>
+                        <div style="display: grid; gap: 12px;">
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">👨‍⚕️ Dokter</span>
+                                <span style="font-weight: 800; color: var(--primary-blue);">156 users</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">💊 Apoteker</span>
+                                <span style="font-weight: 800; color: var(--primary-blue);">89 users</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">👨‍⚕️ Perawat</span>
+                                <span style="font-weight: 800; color: var(--primary-blue);">67 users</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">👨‍💼 Admin</span>
+                                <span style="font-weight: 800; color: var(--primary-blue);">12 users</span>
+                            </div>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin: 24px 0 16px;">📈 User Growth:</h4>
+                        <div style="padding: 16px; background: var(--bg-light); border-radius: 12px;">
+                            <div style="margin-bottom: 8px;">
+                                <span style="font-weight: 600;">User baru bulan ini:</span>
+                                <span style="font-weight: 800; color: var(--success-green); margin-left: 8px;">+23 users</span>
+                            </div>
+                            <div>
+                                <span style="font-weight: 600;">Growth rate:</span>
+                                <span style="font-weight: 800; color: var(--success-green); margin-left: 8px;">+7.6%</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if(type === 'active-users') {
+                title.textContent = '👤 Active Users - Detail';
+                detailHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <div style="padding: 20px; background: rgba(6, 182, 212, 0.1); border-radius: 16px; border-left: 4px solid var(--accent-teal); margin-bottom: 20px;">
+                            <h3 style="font-size: 24px; font-weight: 800; color: var(--accent-teal); margin-bottom: 8px;">45 Active Users</h3>
+                            <p style="color: var(--text-gray);">Pengguna yang sedang online saat ini</p>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin-bottom: 16px;">👥 Active Users by Role:</h4>
+                        <div style="display: grid; gap: 12px;">
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <div style="width: 10px; height: 10px; background: var(--success-green); border-radius: 50%;"></div>
+                                    <span style="font-weight: 600;">Dokter Online</span>
+                                </div>
+                                <span style="font-weight: 800; color: var(--accent-teal);">23 users</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <div style="width: 10px; height: 10px; background: var(--success-green); border-radius: 50%;"></div>
+                                    <span style="font-weight: 600;">Apoteker Online</span>
+                                </div>
+                                <span style="font-weight: 800; color: var(--accent-teal);">12 users</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <div style="width: 10px; height: 10px; background: var(--success-green); border-radius: 50%;"></div>
+                                    <span style="font-weight: 600;">Perawat Online</span>
+                                </div>
+                                <span style="font-weight: 800; color: var(--accent-teal);">8 users</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <div style="width: 10px; height: 10px; background: var(--success-green); border-radius: 50%;"></div>
+                                    <span style="font-weight: 600;">Admin Online</span>
+                                </div>
+                                <span style="font-weight: 800; color: var(--accent-teal);">2 users</span>
+                            </div>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin: 24px 0 16px;">⏰ Peak Hours Today:</h4>
+                        <div style="padding: 16px; background: var(--bg-light); border-radius: 12px;">
+                            <div style="margin-bottom: 8px;">
+                                <span style="font-weight: 600;">Puncak aktifitas:</span>
+                                <span style="font-weight: 800; margin-left: 8px;">09:00 - 11:00 WIB (67 users)</span>
+                            </div>
+                            <div>
+                                <span style="font-weight: 600;">Terendah:</span>
+                                <span style="font-weight: 800; margin-left: 8px;">01:00 - 03:00 WIB (8 users)</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if(type === 'medications') {
+                title.textContent = '💊 Kelola Data Obat - Detail';
+                detailHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <div style="padding: 20px; background: rgba(37, 99, 235, 0.1); border-radius: 16px; border-left: 4px solid var(--primary-blue); margin-bottom: 20px;">
+                            <h3 style="font-size: 24px; font-weight: 800; color: var(--primary-blue); margin-bottom: 8px;">452 Total Obat</h3>
+                            <p style="color: var(--text-gray);">Total obat dalam database sistem CDSS</p>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin-bottom: 16px;">📊 Obat by Category:</h4>
+                        <div style="display: grid; gap: 12px;">
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">Antibiotik</span>
+                                <span style="font-weight: 800; color: var(--primary-blue);">89 obat</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">Analgesik</span>
+                                <span style="font-weight: 800; color: var(--primary-blue);">76 obat</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">Antihipertensi</span>
+                                <span style="font-weight: 800; color: var(--primary-blue);">65 obat</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">Antidiabetes</span>
+                                <span style="font-weight: 800; color: var(--primary-blue);">54 obat</span>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">Lainnya</span>
+                                <span style="font-weight: 800; color: var(--primary-blue);">168 obat</span>
+                            </div>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin: 24px 0 16px;">⚠️ Drug Interaction Database:</h4>
+                        <div style="padding: 16px; background: var(--bg-light); border-radius: 12px;">
+                            <div style="margin-bottom: 8px;">
+                                <span style="font-weight: 600;">Total interaksi tercatat:</span>
+                                <span style="font-weight: 800; color: var(--danger-red); margin-left: 8px;">1,247 interaksi</span>
+                            </div>
+                            <div style="margin-bottom: 8px;">
+                                <span style="font-weight: 600;">Critical interactions:</span>
+                                <span style="font-weight: 800; color: var(--danger-red); margin-left: 8px;">156 interaksi</span>
+                            </div>
+                            <div>
+                                <span style="font-weight: 600;">Update terakhir:</span>
+                                <span style="font-weight: 800; margin-left: 8px;">15 Januari 2026</span>
+                            </div>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin: 24px 0 16px;">📈 Most Prescribed:</h4>
+                        <div style="display: grid; gap: 8px;">
+                            <div style="padding: 12px 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">1. Paracetamol</span>
+                                <span style="font-weight: 800; color: var(--primary-blue);">1,234 resep</span>
+                            </div>
+                            <div style="padding: 12px 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">2. Amoxicillin</span>
+                                <span style="font-weight: 800; color: var(--primary-blue);">987 resep</span>
+                            </div>
+                            <div style="padding: 12px 16px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600;">3. Metformin</span>
+                                <span style="font-weight: 800; color: var(--primary-blue);">856 resep</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if(type === 'database') {
+                title.textContent = '🗄️ Database - Detail';
+                detailHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <div style="padding: 20px; background: rgba(6, 182, 212, 0.1); border-radius: 16px; border-left: 4px solid var(--accent-teal); margin-bottom: 20px;">
+                            <h3 style="font-size: 24px; font-weight: 800; color: var(--accent-teal); margin-bottom: 8px;">2.4 GB Database Size</h3>
+                            <p style="color: var(--text-gray);">Total ukuran database sistem CDSS</p>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin-bottom: 16px;">📊 Storage Breakdown:</h4>
+                        <div style="display: grid; gap: 12px;">
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="font-weight: 600;">Patient Records</span>
+                                    <span style="font-weight: 800; color: var(--accent-teal);">1.2 GB (50%)</span>
+                                </div>
+                                <div style="width: 100%; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: 50%; height: 100%; background: var(--accent-teal);"></div>
+                                </div>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="font-weight: 600;">Medication Database</span>
+                                    <span style="font-weight: 800; color: var(--primary-blue);">680 MB (28%)</span>
+                                </div>
+                                <div style="width: 100%; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: 28%; height: 100%; background: var(--primary-blue);"></div>
+                                </div>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="font-weight: 600;">Alert History</span>
+                                    <span style="font-weight: 800; color: var(--warning-orange);">420 MB (17%)</span>
+                                </div>
+                                <div style="width: 100%; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: 17%; height: 100%; background: var(--warning-orange);"></div>
+                                </div>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-light); border-radius: 12px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="font-weight: 600;">System Logs</span>
+                                    <span style="font-weight: 800;">120 MB (5%)</span>
+                                </div>
+                                <div style="width: 100%; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: 5%; height: 100%; background: var(--text-gray);"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin: 24px 0 16px;">💾 Backup Information:</h4>
+                        <div style="padding: 16px; background: var(--bg-light); border-radius: 12px;">
+                            <div style="margin-bottom: 8px;">
+                                <span style="font-weight: 600;">Last Backup:</span>
+                                <span style="font-weight: 800; color: var(--success-green); margin-left: 8px;">30 Jan 2026, 02:00 WIB</span>
+                            </div>
+                            <div style="margin-bottom: 8px;">
+                                <span style="font-weight: 600;">Backup Schedule:</span>
+                                <span style="font-weight: 800; margin-left: 8px;">Daily at 02:00 WIB</span>
+                            </div>
+                            <div>
+                                <span style="font-weight: 600;">Retention Period:</span>
+                                <span style="font-weight: 800; margin-left: 8px;">30 days</span>
+                            </div>
+                        </div>
+                        
+                        <h4 style="font-weight: 700; margin: 24px 0 16px;">📈 Database Performance:</h4>
+                        <div style="padding: 16px; background: var(--bg-light); border-radius: 12px;">
+                            <div style="margin-bottom: 8px;">
+                                <span style="font-weight: 600;">Query Response Time:</span>
+                                <span style="font-weight: 800; color: var(--success-green); margin-left: 8px;">23ms (Excellent)</span>
+                            </div>
+                            <div>
+                                <span style="font-weight: 600;">Uptime:</span>
+                                <span style="font-weight: 800; color: var(--success-green); margin-left: 8px;">99.98%</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            content.innerHTML = detailHTML;
+            modal.classList.add('active');
+        }
+
+        // Auto-login demo untuk admin (opsional - hapus jika tidak diperlukan)
+        // Uncomment baris berikut untuk langsung ke dashboard
+        // setTimeout(() => {
+        //     document.getElementById('loginPage').style.display = 'none';
+        //     document.getElementById('doctorDashboard').classList.add('active');
+        // }, 100);
+    </script>
+</body>
+</html>
